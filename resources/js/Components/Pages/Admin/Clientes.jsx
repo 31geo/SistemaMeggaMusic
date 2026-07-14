@@ -235,7 +235,7 @@ export default function Clientes() {
                     style={{ border: `1px solid ${C.border}`, boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
                     <i className="bi bi-search text-sm" style={{ color: C.textMuted }} />
                     <input value={search} onChange={e => setSearch(e.target.value)}
-                        placeholder="Buscar por nombre, DNI, email…"
+                        placeholder="Buscar por nombre, documento, email…"
                         className="flex-1 border-none outline-none text-sm bg-transparent" style={{ color: C.text }} />
                     {search && (
                         <button onClick={() => setSearch('')} className="bg-transparent border-none cursor-pointer text-sm" style={{ color: C.textMuted }}>×</button>
@@ -255,7 +255,7 @@ export default function Clientes() {
                     <table className="w-full" style={{ borderCollapse: 'collapse', fontSize: '0.875rem' }}>
                         <thead>
                             <tr style={{ background: C.bg, borderBottom: `2px solid ${C.border}` }}>
-                                {['Cliente', 'DNI', 'Correo', 'Teléfono', 'Dirección', 'Estado', ''].map(h => (
+                                {['Cliente', 'Documento', 'Correo', 'Teléfono', 'Dirección', 'Estado', ''].map(h => (
                                     <th key={h} className="px-5 py-3.5 text-left whitespace-nowrap"
                                         style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: C.textMuted }}>
                                         {h}
@@ -404,7 +404,7 @@ export default function Clientes() {
                                         </div>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
                                             {[
-                                                ['DNI', ficha.cliente?.NumeroDocumento, 'bi-person-badge'],
+                                                ['Documento', ficha.cliente?.NumeroDocumento, 'bi-person-badge'],
                                                 ['Teléfono', ficha.cliente?.Telefono, 'bi-telephone'],
                                                 ['Correo', ficha.cliente?.Email, 'bi-envelope'],
                                                 ['Nacimiento', shortDate(ficha.cliente?.FechaNacimiento), 'bi-calendar3'],
@@ -504,10 +504,10 @@ export default function Clientes() {
                                     <input value={form.apellido} onChange={e => set('apellido', e.target.value)}
                                         required className={inp} style={inpStyle} placeholder="Apellido" />
                                 </Field>
-                                <Field label="DNI (8 dígitos)" required>
+                                <Field label="DNI (8) o RUC (11)" required>
                                     <input value={form.numero_documento}
-                                        onChange={e => set('numero_documento', e.target.value.replace(/\D/g, '').slice(0, 8))}
-                                        required maxLength={8} placeholder="12345678"
+                                        onChange={e => set('numero_documento', e.target.value.replace(/\D/g, '').slice(0, 11))}
+                                        required maxLength={11} placeholder="DNI o RUC"
                                         className={inp} style={inpStyle}
                                         readOnly={!!editId} />
                                 </Field>

@@ -79,6 +79,11 @@ function SunatBadge({ estado }) {
             dot: "bg-emerald-500",
             label: "Aceptado",
         },
+        "Generado local": {
+            cls: "bg-sky-50 text-sky-700 border-sky-200",
+            dot: "bg-sky-500",
+            label: "Generado local",
+        },
         ANULADO: {
             cls: "bg-red-50 text-red-600 border-red-200",
             dot: "bg-red-500",
@@ -314,7 +319,7 @@ function MenuAcciones({ venta, onEnviarSunat, onRefresh }) {
             }
         } catch (err) {
             onEnviarSunat(
-                err.response?.data?.message || "Error al enviar a SUNAT",
+                err.response?.data?.message || "Error al procesar el comprobante",
                 "error",
             );
         } finally {
@@ -464,7 +469,7 @@ function MenuAcciones({ venta, onEnviarSunat, onRefresh }) {
                                 <i className="bi bi-send text-[#fe5611]" />
                                 <span>
                                     <div className="font-medium">
-                                        Enviar a SUNAT
+                                        Generar comprobante
                                     </div>
                                     <div className="text-xs text-slate-500">
                                         Procesar comprobante
@@ -553,14 +558,14 @@ function MenuAcciones({ venta, onEnviarSunat, onRefresh }) {
                             <i className="bi bi-send text-[#fe5611] text-2xl" />
                         </div>
                         <p className="text-slate-700 text-lg font-bold mb-2">
-                            Enviar a SUNAT
+                            Generar comprobante
                         </p>
                         <p className="text-slate-500 text-sm mb-6">
                             ¿Deseas enviar el comprobante{" "}
                             <strong>
                                 {venta.Serie}-{venta.Numero}
                             </strong>{" "}
-                            a SUNAT?
+                            localmente?
                         </p>
                         <div className="flex gap-3 justify-center">
                             <button
@@ -577,7 +582,7 @@ function MenuAcciones({ venta, onEnviarSunat, onRefresh }) {
                                 {cargando && (
                                     <i className="bi bi-arrow-repeat animate-spin" />
                                 )}
-                                {cargando ? "Enviando..." : "Sí, enviar"}
+                                {cargando ? "Generando..." : "Sí, enviar"}
                             </button>
                         </div>
                     </div>
@@ -692,7 +697,7 @@ export default function Ventas() {
                                 "Comprobante",
                                 "Método Pago",
                                 "Total",
-                                "SUNAT",
+                                "FACTURACIÓN",
                                 "Estado",
                                 "Acciones",
                             ].map((h) => (

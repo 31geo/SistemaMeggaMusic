@@ -1,5 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+
+/* ── Deriva qué grupo del menú debe estar abierto según la ruta actual ── */
+function groupForPath(p) {
+    if (['/admin/clientes', '/admin/trabajadores', '/admin/usuarios', '/admin/proveedores'].some(r => p.startsWith(r))) return 'personas';
+    if (['/admin/categorias', '/admin/productos'].some(r => p.startsWith(r))) return 'inventario';
+    if (p.startsWith('/admin/pedidos')) return 'pedidos';
+    if (['/admin/cajas', '/admin/balances', '/admin/pagos-trabajadores'].some(r => p.startsWith(r))) return 'finanzas';
+    if (['/admin/ventas', '/admin/compras', '/admin/cotizaciones', '/admin/comprobantes'].some(r => p.startsWith(r))) return 'comercial';
+    if (['/admin/mi-asistencia', '/admin/asistencias'].some(r => p.startsWith(r))) return 'asistencia';
+    if (p.startsWith('/admin/acerca-sistema')) return 'sistema';
+    if (['/admin/preguntas', '/admin/calificaciones'].some(r => p.startsWith(r))) return 'atencion';
+    if (p.startsWith('/admin/reportes')) return 'reportes';
+    if (p.startsWith('/admin/seguridad')) return 'seguridad';
+    return null;
+}
 
 /* ── Design tokens ────────────────────────────────────── */
 const SB = {
@@ -163,8 +178,9 @@ export default function AdminLayout({ title, icon, children }) {
     const [sidebarOpen, setSidebar] = useState(false);
     const [clock, setClock]         = useState('');
     const [clockDate, setClockDate] = useState('');
-    const [openGroup, setOpenGroup] = useState(null);
     const location = useLocation();
+    const [openGroup, setOpenGroup] = useState(() => groupForPath(location.pathname));
+    const navRef = useRef(null);
     const rol = user?.rol ?? '';
     const permisos = user?.permisos ?? [];
     const esAdmin = ['Administrador', 'Gerente'].includes(rol);
@@ -203,25 +219,21 @@ export default function AdminLayout({ title, icon, children }) {
     }, []);
 
     useEffect(() => {
-        const p = location.pathname;
-        if (['/admin/clientes', '/admin/trabajadores', '/admin/usuarios', '/admin/proveedores'].some(r => p.startsWith(r))) {
-            setOpenGroup('personas');
-        } else if (['/admin/categorias', '/admin/productos'].some(r => p.startsWith(r))) {
-            setOpenGroup('inventario');
-        } else if (p.startsWith('/admin/pedidos')) {
-            setOpenGroup('pedidos');
-        } else if (['/admin/cajas', '/admin/balances', '/admin/pagos-trabajadores'].some(r => p.startsWith(r))) {
-            setOpenGroup('finanzas');
-        } else if (['/admin/ventas', '/admin/compras', '/admin/cotizaciones', '/admin/comprobantes'].some(r => p.startsWith(r))) {
-            setOpenGroup('comercial');
-        } else if (['/admin/mi-asistencia', '/admin/asistencias'].some(r => p.startsWith(r))) {
-            setOpenGroup('asistencia');
-        } else if (p.startsWith('/admin/acerca-sistema')) {
-            setOpenGroup('sistema');
-        } else if (['/admin/preguntas', '/admin/calificaciones'].some(r => p.startsWith(r))) {
-            setOpenGroup('atencion');
-        }
+        setOpenGroup(groupForPath(location.pathname));
     }, [location.pathname]);
+
+    /* Cada página admin monta su propio AdminLayout, así que el sidebar se
+       remonta en cada navegación. Guardamos y restauramos su scroll para
+       que no "salte" hacia arriba al cambiar de sección. */
+    useEffect(() => {
+        const nav = navRef.current;
+        if (!nav) return;
+        const saved = sessionStorage.getItem('adminSidebarScroll');
+        if (saved !== null) nav.scrollTop = parseInt(saved, 10) || 0;
+        return () => {
+            sessionStorage.setItem('adminSidebarScroll', String(nav.scrollTop));
+        };
+    }, []);
 
     const toggle = (id) => setOpenGroup(openGroup === id ? null : id);
 
@@ -291,6 +303,7 @@ export default function AdminLayout({ title, icon, children }) {
 
                 {/* ── Navigation ────────────────────── */}
                 <nav
+                    ref={navRef}
                     className="flex-1 overflow-y-auto overflow-x-hidden py-2"
                     style={{ scrollbarWidth: 'thin', scrollbarColor: `${SB.accentLine} transparent` }}
                 >
@@ -368,14 +381,14 @@ export default function AdminLayout({ title, icon, children }) {
                     {esAdmin && <>
                         <SectionLabel>Reportes y control</SectionLabel>
                         <NavGroup id="reportes" icon="bi-bar-chart-line" label="Reportes" openGroup={openGroup} onToggle={toggle}>
-                            <NavSub href="#" icon="bi-graph-up">Ventas</NavSub>
-                            <NavSub href="#" icon="bi-bag-check">Compras</NavSub>
-                            <NavSub href="#" icon="bi-box-seam">Inventario</NavSub>
-                            <NavSub href="#" icon="bi-wallet2">Finanzas</NavSub>
+                            <NavSub to="/admin/reportes/ventas" icon="bi-graph-up">Ventas</NavSub>
+                            <NavSub to="/admin/reportes/compras" icon="bi-bag-check">Compras</NavSub>
+                            <NavSub to="/admin/reportes/inventario" icon="bi-box-seam">Inventario</NavSub>
+                            <NavSub to="/admin/reportes/finanzas" icon="bi-wallet2">Finanzas</NavSub>
                         </NavGroup>
                         <NavGroup id="seguridad" icon="bi-shield-lock" label="Seguridad" openGroup={openGroup} onToggle={toggle}>
-                            <NavSub href="#" icon="bi-activity">Auditoría de acciones</NavSub>
-                            <NavSub href="#" icon="bi-person-check">Actividad de usuarios</NavSub>
+                            <NavSub to="/admin/seguridad/auditoria" icon="bi-activity">Auditoría de acciones</NavSub>
+                            <NavSub to="/admin/seguridad/actividad" icon="bi-person-check">Actividad de usuarios</NavSub>
                         </NavGroup>
                     </>}
 

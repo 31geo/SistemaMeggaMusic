@@ -30,6 +30,11 @@ use App\Http\Controllers\ContactoController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\PreguntaController;
 use App\Http\Controllers\CalificacionController;
+use App\Http\Controllers\ReporteVentaController;
+use App\Http\Controllers\ReporteCompraController;
+use App\Http\Controllers\ReporteInventarioController;
+use App\Http\Controllers\ReporteFinanzasController;
+use App\Http\Controllers\SeguridadController;
 
 // ─── Contacto (público) ────────────────────────────────────────────────────
 Route::post('/api/contacto', [ContactoController::class, 'store'])->name('contacto.store')
@@ -73,7 +78,7 @@ Route::get('/resumen',       [PagoController::class, 'resumen'])->name('resumen'
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware('auth.admin');
 
 // ─── Clientes & Trabajadores (antes del resource 'admin' para evitar colisión) ──
-Route::middleware('auth.admin')->group(function () {
+Route::middleware(['auth.admin', 'audit.log'])->group(function () {
     // SPA pages (Clientes y Trabajadores migrados a React)
     Route::get('/admin/clientes',    fn () => view('app'))->name('clientes.index');
     Route::get('/admin/trabajadores', fn () => view('app'))->name('trabajadores.index');
@@ -110,7 +115,7 @@ Route::get('/api/auth/me', function () {
 });
 
 // ─── Admin React SPA + JSON API ──────────────────────────────────────────────
-Route::middleware('auth.admin')->group(function () {
+Route::middleware(['auth.admin', 'audit.log'])->group(function () {
     // SPA pages (devuelven app.blade.php → React maneja el routing)
     Route::get('/admin/usuarios',    fn () => view('app'))->name('admin.usuarios');
     Route::get('/admin/proveedores', fn () => view('app'))->name('admin.proveedores');
@@ -279,5 +284,28 @@ Route::middleware('auth.admin')->group(function () {
     Route::patch('/api/admin/calendario/{id}',        [CalendarController::class, 'update']);
     Route::patch('/api/admin/calendario/{id}/tachar', [CalendarController::class, 'toggleTachado']);
     Route::delete('/api/admin/calendario/{id}',       [CalendarController::class, 'destroy']);
+
+    // SPA — Reportes
+    Route::get('/admin/reportes/ventas',      fn () => view('app'))->name('admin.reportes.ventas');
+    Route::get('/admin/reportes/compras',     fn () => view('app'))->name('admin.reportes.compras');
+    Route::get('/admin/reportes/inventario',  fn () => view('app'))->name('admin.reportes.inventario');
+    Route::get('/admin/reportes/finanzas',    fn () => view('app'))->name('admin.reportes.finanzas');
+
+    // Reportes JSON
+    Route::get('/api/admin/reportes/ventas',            [ReporteVentaController::class, 'index']);
+    Route::get('/api/admin/reportes/ventas/export',      [ReporteVentaController::class, 'exportCsv']);
+    Route::get('/api/admin/reportes/compras',            [ReporteCompraController::class, 'index']);
+    Route::get('/api/admin/reportes/compras/export',     [ReporteCompraController::class, 'exportCsv']);
+    Route::get('/api/admin/reportes/inventario',         [ReporteInventarioController::class, 'index']);
+    Route::get('/api/admin/reportes/inventario/export',  [ReporteInventarioController::class, 'exportCsv']);
+    Route::get('/api/admin/reportes/finanzas',           [ReporteFinanzasController::class, 'index']);
+
+    // SPA — Seguridad / Control
+    Route::get('/admin/seguridad/auditoria', fn () => view('app'))->name('admin.seguridad.auditoria');
+    Route::get('/admin/seguridad/actividad', fn () => view('app'))->name('admin.seguridad.actividad');
+
+    // Seguridad JSON
+    Route::get('/api/admin/seguridad/auditoria', [SeguridadController::class, 'auditoria']);
+    Route::get('/api/admin/seguridad/actividad', [SeguridadController::class, 'actividadUsuarios']);
 
 });

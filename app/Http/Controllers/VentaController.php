@@ -425,6 +425,19 @@ class VentaController extends Controller
             ->select('p.Nombre', 'p.Apellido', 'p.NumeroDocumento')
             ->first();
 
+        if (!$cliente) {
+            return response()->json(['ok' => false, 'message' => 'El cliente de la venta no existe.'], 422);
+        }
+
+        $documentoCliente = preg_replace('/\D/', '', (string) $cliente->NumeroDocumento);
+        $esFactura = (int) $venta->TipoComprobante === 2;
+        if ($esFactura && strlen($documentoCliente) !== 11) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'No se puede enviar esta factura: el cliente debe tener un RUC de 11 dígitos. Registre la venta como boleta o seleccione un cliente con RUC.',
+            ], 422);
+        }
+
         // Obtener items de la venta
         $items = DB::table('detalleventas as dv')
             ->join('productos as p', 'p.ProductoId', '=', 'dv.ProductoId')
@@ -439,8 +452,8 @@ class VentaController extends Controller
 
         // Preparar datos para el servicio
         $datos = [
-            'tipo_doc_cliente'    => '1', // 1=RUC, 6=DNI (ajustar según sea necesario)
-            'num_doc_cliente'     => $cliente->NumeroDocumento,
+            'tipo_doc_cliente'    => strlen($documentoCliente) === 11 ? '6' : '1',
+            'num_doc_cliente'     => $documentoCliente,
             'nombre_cliente'      => trim($cliente->Nombre . ' ' . $cliente->Apellido),
             'direccion_cliente'   => 'Lima, Perú',
             'items'               => $items->map(fn($item) => [
@@ -478,15 +491,15 @@ class VentaController extends Controller
 
             return response()->json([
                 'ok'      => true,
-                'message' => 'Comprobante enviado a SUNAT correctamente',
+                'message' => $resultado['mensaje'] ?? 'Comprobante procesado correctamente.',
                 'estado'  => $comprobante['Estado'] ?? null,
                 'url_pdf' => $resultado['url_pdf'] ?? null,
             ]);
         } else {
             return response()->json([
                 'ok'      => false,
-                'message' => 'Error al enviar a SUNAT',
-                'error'   => $resultado['mensaje'] ?? 'Error desconocido',
+                'message' => $resultado['mensaje'] ?? 'Factiliza rechazó el comprobante.',
+                'error'   => $resultado['raw_response'] ?? null,
             ], 400);
         }
     }

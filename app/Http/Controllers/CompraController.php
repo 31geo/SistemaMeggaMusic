@@ -129,43 +129,45 @@ class CompraController extends Controller
         $igv   = round($subtotal * 0.18, 2);
         $total = round($subtotal + $igv, 2);
 
-        $compraId = DB::table('compras')->insertGetId([
-            'ProveedorId'            => $request->ProveedorId,
-            'TrabajadorId'           => session('trabajador_id'),
-            'TipoComprobante'        => $tipo,
-            'MetodoPagoId'           => $request->MetodoPagoId,
-            'NumeroFacturaProveedor' => $request->NumeroFacturaProveedor,
-            'Serie'                  => $serie,
-            'Numero'                 => $numero,
-            'Fecha'                  => now(),
-            'Subtotal'               => round($subtotal, 2),
-            'Igv'                    => $igv,
-            'DescuentoTotal'         => 0,
-            'MontoTotal'             => $total,
-            'EstadoSunat'            => 'Pendiente',
-            'CreatedAt'              => now(),
-            'UpdatedAt'              => now(),
-        ]);
-
-        foreach ($request->items as $item) {
-            $desc = (float) ($item['DescuentoPct'] ?? 0);
-            $sub  = round($item['PrecioUnitario'] * $item['Cantidad'] * (1 - $desc / 100), 2);
-
-            DB::table('detallecompras')->insert([
-                'CompraId'       => $compraId,
-                'ProductoId'     => $item['ProductoId'],
-                'Cantidad'       => $item['Cantidad'],
-                'PrecioUnitario' => $item['PrecioUnitario'],
-                'DescuentoPct'   => $desc,
-                'Subtotal'       => $sub,
-                'CreatedAt'      => now(),
-                'UpdatedAt'      => now(),
+        $compraId = DB::transaction(function () use ($request, $tipo, $serie, $numero, $subtotal, $igv, $total) {
+            $compraId = DB::table('compras')->insertGetId([
+                'ProveedorId'            => $request->ProveedorId,
+                'TrabajadorId'           => session('trabajador_id'),
+                'TipoComprobante'        => $tipo,
+                'MetodoPagoId'           => $request->MetodoPagoId,
+                'NumeroFacturaProveedor' => $request->NumeroFacturaProveedor,
+                'Serie'                  => $serie,
+                'Numero'                 => $numero,
+                'Fecha'                  => now(),
+                'Subtotal'               => round($subtotal, 2),
+                'Igv'                    => $igv,
+                'DescuentoTotal'         => 0,
+                'MontoTotal'             => $total,
+                'EstadoSunat'            => 'Pendiente',
+                'CreatedAt'              => now(),
+                'UpdatedAt'              => now(),
             ]);
 
-            DB::table('productos')
-                ->where('ProductoId', $item['ProductoId'])
-                ->increment('Stock', $item['Cantidad']);
-        }
+            foreach ($request->items as $item) {
+                $desc = (float) ($item['DescuentoPct'] ?? 0);
+
+                DB::table('detallecompras')->insert([
+                    'CompraId'       => $compraId,
+                    'ProductoId'     => $item['ProductoId'],
+                    'Cantidad'       => $item['Cantidad'],
+                    'PrecioUnitario' => $item['PrecioUnitario'],
+                    'DescuentoPct'   => $desc,
+                    'CreatedAt'      => now(),
+                    'UpdatedAt'      => now(),
+                ]);
+
+                DB::table('productos')
+                    ->where('ProductoId', $item['ProductoId'])
+                    ->increment('Stock', $item['Cantidad']);
+            }
+
+            return $compraId;
+        }, 3);
 
         return response()->json(['ok' => true, 'CompraId' => $compraId]);
     }

@@ -36,6 +36,12 @@ import CotizacionDetalle from './Components/Pages/Admin/CotizacionDetalle';
 import Calendario from './Components/Pages/Admin/Calendario';
 import Preguntas from './Components/Pages/Admin/Preguntas';
 import Calificaciones from './Components/Pages/Admin/Calificaciones';
+import ReporteVentas from './Components/Pages/Admin/Reportes/ReporteVentas';
+import ReporteCompras from './Components/Pages/Admin/Reportes/ReporteCompras';
+import ReporteInventario from './Components/Pages/Admin/Reportes/ReporteInventario';
+import ReporteFinanzas from './Components/Pages/Admin/Reportes/ReporteFinanzas';
+import Auditoria from './Components/Pages/Admin/Seguridad/Auditoria';
+import ActividadUsuarios from './Components/Pages/Admin/Seguridad/ActividadUsuarios';
 
 const isAdmin = window.location.pathname.startsWith('/admin/');
 const isAuth  = window.location.pathname === '/login';
@@ -82,6 +88,12 @@ export default function App() {
                     <Route path="/admin/asistencias"       element={<AttendanceControl />} />
                     <Route path="/admin/preguntas"          element={<Preguntas />} />
                     <Route path="/admin/calificaciones"     element={<Calificaciones />} />
+                    <Route path="/admin/reportes/ventas"     element={<ReporteVentas />} />
+                    <Route path="/admin/reportes/compras"    element={<ReporteCompras />} />
+                    <Route path="/admin/reportes/inventario" element={<ReporteInventario />} />
+                    <Route path="/admin/reportes/finanzas"   element={<ReporteFinanzas />} />
+                    <Route path="/admin/seguridad/auditoria" element={<Auditoria />} />
+                    <Route path="/admin/seguridad/actividad" element={<ActividadUsuarios />} />
                 </Routes>
             </BrowserRouter>
         );

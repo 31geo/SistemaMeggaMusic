@@ -36,6 +36,8 @@
     $finanzasRoutes    = ['admin.cajas', 'admin.balances', 'admin.pagos-trabajadores'];
     $asistenciaRoutes  = ['admin.mi-asistencia', 'admin.asistencias'];
     $sistemaRoutes     = ['admin.acerca-sistema'];
+    $reportesRoutes    = ['admin.reportes.ventas', 'admin.reportes.compras', 'admin.reportes.inventario', 'admin.reportes.finanzas'];
+    $seguridadRoutes   = ['admin.seguridad.auditoria', 'admin.seguridad.actividad'];
 
     $personasOpen    = $isActive($personasRoutes);
     $inventarioOpen  = $isActive($inventarioRoutes);
@@ -45,6 +47,8 @@
     $finanzasOpen    = $isActive($finanzasRoutes);
     $asistenciaOpen  = $isActive($asistenciaRoutes);
     $sistemaOpen     = $isActive($sistemaRoutes);
+    $reportesOpen    = $isActive($reportesRoutes);
+    $seguridadOpen   = $isActive($seguridadRoutes);
 @endphp
 
 <aside class="sidebar">
@@ -228,18 +232,18 @@
         @if($esAdmin)
             <div class="section-label">Reportes y control</div>
 
-            <details class="nav-group nav-reportes">
+            <details class="nav-group nav-reportes {{ $reportesOpen ? 'has-active' : '' }}" {{ $reportesOpen ? 'open' : '' }}>
                 <summary><i class="bi bi-bar-chart-line"></i><span>Reportes</span></summary>
-                <a class="nav-sub" href="#"><i class="bi bi-graph-up"></i> Ventas</a>
-                <a class="nav-sub" href="#"><i class="bi bi-bag-check"></i> Compras</a>
-                <a class="nav-sub" href="#"><i class="bi bi-box-seam"></i> Inventario</a>
-                <a class="nav-sub" href="#"><i class="bi bi-wallet2"></i> Finanzas</a>
+                <a class="nav-sub {{ $current === 'admin.reportes.ventas' ? 'active' : '' }}" href="{{ $routeUrl('admin.reportes.ventas') }}"><i class="bi bi-graph-up"></i> Ventas</a>
+                <a class="nav-sub {{ $current === 'admin.reportes.compras' ? 'active' : '' }}" href="{{ $routeUrl('admin.reportes.compras') }}"><i class="bi bi-bag-check"></i> Compras</a>
+                <a class="nav-sub {{ $current === 'admin.reportes.inventario' ? 'active' : '' }}" href="{{ $routeUrl('admin.reportes.inventario') }}"><i class="bi bi-box-seam"></i> Inventario</a>
+                <a class="nav-sub {{ $current === 'admin.reportes.finanzas' ? 'active' : '' }}" href="{{ $routeUrl('admin.reportes.finanzas') }}"><i class="bi bi-wallet2"></i> Finanzas</a>
             </details>
 
-            <details class="nav-group">
+            <details class="nav-group {{ $seguridadOpen ? 'has-active' : '' }}" {{ $seguridadOpen ? 'open' : '' }}>
                 <summary><i class="bi bi-shield-lock"></i><span>Seguridad</span></summary>
-                <a class="nav-sub" href="#"><i class="bi bi-activity"></i> Auditoría de acciones</a>
-                <a class="nav-sub" href="#"><i class="bi bi-person-check"></i> Actividad de usuarios</a>
+                <a class="nav-sub {{ $current === 'admin.seguridad.auditoria' ? 'active' : '' }}" href="{{ $routeUrl('admin.seguridad.auditoria') }}"><i class="bi bi-activity"></i> Auditoría de acciones</a>
+                <a class="nav-sub {{ $current === 'admin.seguridad.actividad' ? 'active' : '' }}" href="{{ $routeUrl('admin.seguridad.actividad') }}"><i class="bi bi-person-check"></i> Actividad de usuarios</a>
             </details>
         @endif
 

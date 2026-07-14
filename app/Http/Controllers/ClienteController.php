@@ -123,7 +123,7 @@ class ClienteController extends Controller
         $validator = Validator::make($request->all(), [
             'nombre'           => 'required|string|max:50',
             'apellido'         => 'required|string|max:50',
-            'numero_documento' => 'required|digits:8',
+            'numero_documento' => ['required', 'regex:/^(?:\\d{8}|\\d{11})$/'],
             'email'            => 'required|email|max:100',
             'telefono'         => 'required|digits:9',
             'direccion'        => 'required|string|max:200',
@@ -146,7 +146,7 @@ class ClienteController extends Controller
                 ->first();
 
             if ($clienteActivo) {
-                return response()->json(['success' => false, 'message' => 'Ya existe un cliente registrado con ese DNI.']);
+                return response()->json(['success' => false, 'message' => 'Ya existe un cliente registrado con ese documento.']);
             }
         }
 
@@ -176,7 +176,7 @@ class ClienteController extends Controller
                 'TipoPersona'     => 'Cliente',
                 'Nombre'          => $request->nombre,
                 'Apellido'        => $request->apellido,
-                'TipoDocumento'   => 1,
+                'TipoDocumento'   => strlen($request->numero_documento) === 11 ? 6 : 1,
                 'NumeroDocumento' => $request->numero_documento,
                 'Email'           => $request->email,
                 'Telefono'        => $request->telefono,

@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.admin' => \App\Http\Middleware\AuthAdmin::class,
             'api.key' => \App\Http\Middleware\ApiKeyAuth::class,
             'auth.cliente' => \App\Http\Middleware\ClienteApiAuth::class,
+            'audit.log' => \App\Http\Middleware\AuditLog::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

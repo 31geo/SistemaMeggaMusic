@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -74,11 +75,48 @@ class LoginController extends Controller
             'jwt'             => $data['token'],
         ]);
 
+        DB::table('usuarios')->where('Id', $user['id'])->update(['ultimo_login' => now()]);
+
+        DB::table('sesiones_activas')->updateOrInsert(
+            ['UsuarioId' => $user['id'], 'SessionToken' => session()->getId()],
+            ['UltimaActividad' => now(), 'FechaInicio' => now()]
+        );
+
+        DB::table('auditoria')->insert([
+            'UsuarioId' => $user['id'],
+            'Accion'    => 'Login',
+            'Detalle'   => "Inicio de sesión de {$user['username']}",
+            'Fecha'     => now(),
+            'IpAddress' => $request->ip(),
+            'UserAgent' => substr((string) $request->userAgent(), 0, 255),
+            'CreatedAt' => now(),
+        ]);
+
         return redirect()->route('dashboard');
     }
 
     public function logout(Request $request)
     {
+        $userId = session('user_id');
+        $username = session('username');
+
+        if ($userId) {
+            DB::table('sesiones_activas')
+                ->where('UsuarioId', $userId)
+                ->where('SessionToken', session()->getId())
+                ->delete();
+
+            DB::table('auditoria')->insert([
+                'UsuarioId' => $userId,
+                'Accion'    => 'Logout',
+                'Detalle'   => "Cierre de sesión de {$username}",
+                'Fecha'     => now(),
+                'IpAddress' => $request->ip(),
+                'UserAgent' => substr((string) $request->userAgent(), 0, 255),
+                'CreatedAt' => now(),
+            ]);
+        }
+
         $request->session()->flush();
         return redirect()->route('login');
     }
